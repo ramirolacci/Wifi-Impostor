@@ -546,7 +546,7 @@ export default function App() {
 
                           {!d.is_online && !d.is_gateway && !d.is_self && (
                             <button
-                              className="btn btn-xs btn-danger btn-icon-solid"
+                              className="btn btn-xs btn-secondary btn-icon-solid"
                               onClick={() => setDeleteTarget(d)}
                               title="Eliminar del historial"
                             >

@@ -40,12 +40,12 @@ export const ConfirmDeleteModal: React.FC<Props> = ({ device, onCancel, onConfir
         </div>
 
         <div className="modal-actions">
-          <button className="btn btn-neutral" onClick={onCancel}>
-            Cancelar
-          </button>
           <button className="btn btn-danger" onClick={() => onConfirm(device.mac)}>
             <Trash2 size={15} />
             Sí, eliminar
+          </button>
+          <button className="btn btn-neutral" onClick={onCancel}>
+            Cancelar
           </button>
         </div>
       </div>
