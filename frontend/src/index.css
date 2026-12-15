@@ -108,26 +108,38 @@ code,
   flex-wrap: wrap;
 }
 
-.status-pill {
+.status-indicator {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
+  padding: 4px 2px;
 }
 
-.pill-safe {
-  background: var(--emerald-soft);
+.status-indicator .dot-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-indicator.is-safe {
   color: var(--emerald);
-  border: 1px solid var(--emerald-border);
 }
 
-.pill-alert {
-  background: var(--amber-soft);
+.status-indicator.is-safe .dot-pulse {
+  background: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.status-indicator.is-alert {
   color: var(--amber);
-  border: 1px solid var(--amber-border);
+}
+
+.status-indicator.is-alert .dot-pulse {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
 
 /* KPI Strip */
@@ -481,30 +493,22 @@ code,
   background: var(--zinc-600);
 }
 
-.badge {
-  font-size: 0.71rem;
+.status-text {
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 4px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
-.badge-safe {
-  background: var(--emerald-soft);
+.status-text.safe {
   color: var(--emerald);
-  border: 1px solid var(--emerald-border);
 }
 
-.badge-danger {
-  background: var(--amber-soft);
+.status-text.unknown {
   color: var(--amber);
-  border: 1px solid var(--amber-border);
 }
 
-.badge-info {
-  background: var(--cobalt-soft);
-  color: var(--cobalt-500);
-  border: 1px solid var(--cobalt-border);
+.status-text.info {
+  color: #60a5fa;
 }
 
 .device-name-cell {
@@ -570,57 +574,61 @@ code,
 }
 
 .btn-primary {
-  background: var(--cobalt-500);
+  background: #2563eb;
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--cobalt-600);
+  background: #1d4ed8;
 }
 
 .btn-secondary {
-  background: var(--bg-well);
-  color: var(--zinc-200);
-  border-color: var(--border-strong);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  border-color: var(--zinc-400);
-  color: var(--zinc-100);
-}
-
-.btn-safe {
-  background: transparent;
-  color: var(--zinc-200);
-  border-color: var(--border-strong);
-}
-
-.btn-safe:hover {
-  border-color: var(--emerald-border);
-  color: var(--emerald);
-  background: var(--emerald-soft);
-}
-
-.btn-danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-  border-color: var(--danger-border);
-}
-
-.btn-danger:hover {
-  background: var(--danger);
+  background: #334155;
   color: #ffffff;
 }
 
-.btn-ghost {
-  background: transparent;
-  color: var(--zinc-400);
-  border-color: var(--border-subtle);
+.btn-secondary:hover:not(:disabled) {
+  background: #475569;
 }
 
-.btn-ghost:hover {
-  color: var(--zinc-100);
-  border-color: var(--border-strong);
+.btn-safe {
+  background: #059669;
+  color: #ffffff;
+}
+
+.btn-safe:hover:not(:disabled) {
+  background: #047857;
+}
+
+.btn-warn {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.btn-warn:hover:not(:disabled) {
+  background: #b45309;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.btn-neutral {
+  background: #2b3441;
+  color: #ffffff;
+}
+
+.btn-neutral:hover:not(:disabled) {
+  background: #3b4656;
+}
+
+.btn-icon-solid {
+  padding: 5px 7px;
 }
 
 .icon-btn {
@@ -657,9 +665,14 @@ code,
   gap: 12px;
   background: var(--bg-well);
   border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--cobalt-500);
   border-radius: 6px;
-  padding: 8px 12px;
-  font-size: 0.81rem;
+  padding: 9px 13px;
+  font-size: 0.82rem;
+}
+
+.event-item.is-warn {
+  border-left-color: var(--amber);
 }
 
 .event-msg {
@@ -667,24 +680,19 @@ code,
   color: var(--zinc-200);
 }
 
-.event-tag {
-  font-size: 0.68rem;
+.event-kind {
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  min-width: 58px;
 }
 
-.tag-warn {
-  background: var(--amber-soft);
+.event-kind.kind-warn {
   color: var(--amber);
-  border: 1px solid var(--amber-border);
 }
 
-.tag-info {
-  background: var(--cobalt-soft);
-  color: var(--cobalt-500);
-  border: 1px solid var(--cobalt-border);
+.event-kind.kind-info {
+  color: #60a5fa;
 }
 
 /* Modal */

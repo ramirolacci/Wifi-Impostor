@@ -45,7 +45,7 @@ export const RouterBlockModal: React.FC<Props> = ({ device, gatewayIp, onClose }
 
         <div className="modal-device-box">
           <div>
-            <span className="label">Dirección MAC a bloquear</span>
+            <span className="spec-label">Dirección MAC a bloquear</span>
             <code className="mac-highlight">{device.mac}</code>
           </div>
           <button className="btn btn-secondary" onClick={handleCopyMac}>
@@ -68,7 +68,7 @@ export const RouterBlockModal: React.FC<Props> = ({ device, gatewayIp, onClose }
         </ol>
 
         <div className="modal-actions">
-          <button className="btn btn-ghost" onClick={onClose}>
+          <button className="btn btn-neutral" onClick={onClose}>
             Cerrar
           </button>
           <a

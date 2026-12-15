@@ -5,18 +5,20 @@ import {
   Ban,
   Check,
   Copy,
-  Edit3,
   ExternalLink,
+  Pencil,
   Radar,
   RefreshCw,
-  Router,
   Search,
+  Server,
   ShieldCheck,
+  ShieldOff,
   Trash2,
   Wifi,
   WifiOff,
 } from "lucide-react";
 import { api } from "./api/client";
+import { ConfirmDeleteModal } from "./components/ConfirmDeleteModal";
 import { LatencyChart, LatencyPoint } from "./components/LatencyChart";
 import { RouterBlockModal } from "./components/RouterBlockModal";
 import {
@@ -57,6 +59,7 @@ export default function App() {
   const [aliasDraft, setAliasDraft] = useState("");
   const [copiedMac, setCopiedMac] = useState<string | null>(null);
   const [blockTarget, setBlockTarget] = useState<Device | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Device | null>(null);
 
   const loadStaticData = useCallback(async () => {
     try {
@@ -142,9 +145,10 @@ export default function App() {
     setEditingMac(null);
   };
 
-  const handleDelete = async (mac: string) => {
+  const handleConfirmDelete = async (mac: string) => {
     await api.deleteDevice(mac);
     setDevices((prev) => prev.filter((d) => d.mac !== mac));
+    setDeleteTarget(null);
   };
 
   const handleCopyMac = async (mac: string) => {
@@ -194,21 +198,13 @@ export default function App() {
         </div>
 
         <div className="topbar-actions">
-          <div className={`status-pill ${unknownOnlineCount > 0 ? "pill-alert" : "pill-safe"}`}>
-            {unknownOnlineCount > 0 ? (
-              <>
-                <AlertTriangle size={15} />
-                <span>
-                  {unknownOnlineCount}{" "}
-                  {unknownOnlineCount === 1 ? "desconocido activo" : "desconocidos activos"}
-                </span>
-              </>
-            ) : (
-              <>
-                <ShieldCheck size={15} />
-                <span>Red verificada • {onlineCount} activos</span>
-              </>
-            )}
+          <div className={`status-indicator ${unknownOnlineCount > 0 ? "is-alert" : "is-safe"}`}>
+            <span className="dot-pulse" />
+            <span>
+              {unknownOnlineCount > 0
+                ? `${unknownOnlineCount} ${unknownOnlineCount === 1 ? "desconocido activo" : "desconocidos activos"}`
+                : `Red verificada • ${onlineCount} activos`}
+            </span>
           </div>
 
           <button className="btn btn-primary" onClick={handleScan} disabled={scanning}>
@@ -274,7 +270,7 @@ export default function App() {
         <div className="kpi-tile">
           <span className="kpi-label">
             Dispositivos
-            <Router size={14} className="text-silver" />
+            <Server size={14} className="text-silver" />
           </span>
           <span className={`kpi-value ${unknownOnlineCount > 0 ? "warn" : ""}`}>
             {onlineCount} <span className="muted-sm">en línea</span>
@@ -375,7 +371,7 @@ export default function App() {
         <section className="card card-full">
           <div className="card-header wrap">
             <div className="card-title">
-              <Router size={16} className="text-cobalt" />
+              <Server size={16} className="text-cobalt" />
               <h2>Dispositivos en la Red</h2>
               {lastScanInfo && <span className="muted-xs mono">({lastScanInfo})</span>}
             </div>
@@ -442,13 +438,13 @@ export default function App() {
                             title={d.is_online ? "En línea" : "Desconectado"}
                           />
                           {d.is_gateway ? (
-                            <span className="badge badge-info">Router</span>
+                            <span className="status-text info">Router</span>
                           ) : d.is_self ? (
-                            <span className="badge badge-info">Este equipo</span>
+                            <span className="status-text info">Este equipo</span>
                           ) : d.status === "trusted" ? (
-                            <span className="badge badge-safe">Conocido</span>
+                            <span className="status-text safe">Conocido</span>
                           ) : (
-                            <span className="badge badge-danger">Desconocido</span>
+                            <span className="status-text unknown">Desconocido</span>
                           )}
                         </div>
                       </td>
@@ -508,22 +504,32 @@ export default function App() {
                       <td>
                         <div className="row-actions">
                           <button
-                            className="icon-btn"
+                            className="btn btn-xs btn-neutral btn-icon-solid"
                             onClick={() => {
                               setEditingMac(d.mac);
                               setAliasDraft(d.alias || "");
                             }}
                             title="Renombrar dispositivo"
                           >
-                            <Edit3 size={14} />
+                            <Pencil size={13} />
                           </button>
 
                           {!d.is_gateway && !d.is_self && (
                             <button
-                              className={`btn btn-xs ${d.status === "trusted" ? "btn-ghost" : "btn-safe"}`}
+                              className={`btn btn-xs ${d.status === "trusted" ? "btn-warn" : "btn-safe"}`}
                               onClick={() => handleToggleTrust(d)}
                             >
-                              {d.status === "trusted" ? "Desconfiar" : "Confiar"}
+                              {d.status === "trusted" ? (
+                                <>
+                                  <ShieldOff size={12} />
+                                  Desconfiar
+                                </>
+                              ) : (
+                                <>
+                                  <ShieldCheck size={12} />
+                                  Confiar
+                                </>
+                              )}
                             </button>
                           )}
 
@@ -540,11 +546,11 @@ export default function App() {
 
                           {!d.is_online && !d.is_gateway && !d.is_self && (
                             <button
-                              className="icon-btn text-danger"
-                              onClick={() => handleDelete(d.mac)}
+                              className="btn btn-xs btn-danger btn-icon-solid"
+                              onClick={() => setDeleteTarget(d)}
                               title="Eliminar del historial"
                             >
-                              <Trash2 size={14} />
+                              <Trash2 size={13} />
                             </button>
                           )}
                         </div>
@@ -571,10 +577,13 @@ export default function App() {
           ) : (
             <ul className="events-list">
               {events.map((ev) => (
-                <li key={ev.id} className="event-item">
+                <li
+                  key={ev.id}
+                  className={`event-item ${ev.event_type === "new_unknown_device" ? "is-warn" : ""}`}
+                >
                   <span
-                    className={`event-tag ${
-                      ev.event_type === "new_unknown_device" ? "tag-warn" : "tag-info"
+                    className={`event-kind mono ${
+                      ev.event_type === "new_unknown_device" ? "kind-warn" : "kind-info"
                     }`}
                   >
                     {ev.event_type === "new_unknown_device" ? "NUEVO" : "ESTADO"}
@@ -592,6 +601,12 @@ export default function App() {
         device={blockTarget}
         gatewayIp={overview?.gateway_ip || null}
         onClose={() => setBlockTarget(null)}
+      />
+
+      <ConfirmDeleteModal
+        device={deleteTarget}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );
