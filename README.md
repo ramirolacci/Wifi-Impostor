@@ -5,10 +5,10 @@
     <strong>Monitor local de red Wi-Fi, latencia en tiempo real y detección de dispositivos desconocidos para Windows.</strong>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
-    <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-    <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18" />
-    <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/python-%233670A0.svg?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python 3.12" />
+    <img src="https://img.shields.io/badge/fastapi-%23009688.svg?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB" alt="React 18" />
+    <img src="https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
   </p>
 </div>
@@ -74,7 +74,7 @@ Wifi.Impostor/
 ### Requisitos
 - **Windows 10 / 11**
 - **Python 3.12+**
-- **Node.js 20+**
+- **Node.js 20+** y **pnpm**
 
 ### 1. Configurar Backend
 ```powershell
@@ -86,8 +86,8 @@ python -m venv .venv
 ### 2. Compilar Frontend
 ```powershell
 cd frontend
-npm install
-npm run build
+pnpm install
+pnpm run build
 ```
 
 ### 3. Iniciar la aplicación

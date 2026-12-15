@@ -13,7 +13,7 @@ if (-not (Test-Path $PyInstaller)) {
 Write-Host "1/2 Compilando frontend..." -ForegroundColor Cyan
 Push-Location $FrontendDir
 try {
-    npm run build
+    pnpm run build
 } finally {
     Pop-Location
 }
