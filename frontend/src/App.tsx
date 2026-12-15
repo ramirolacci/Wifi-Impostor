@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Moon,
   Pencil,
   Radar,
   RefreshCw,
@@ -13,6 +14,7 @@ import {
   Server,
   ShieldCheck,
   ShieldOff,
+  Sun,
   Trash2,
   Wifi,
   WifiOff,
@@ -29,6 +31,7 @@ import {
 } from "./types/network";
 
 type FilterTab = "all" | "unknown" | "trusted" | "online";
+type ThemeMode = "light" | "dark";
 
 function formatRelativeTime(iso: string): string {
   const date = new Date(iso);
@@ -60,6 +63,15 @@ export default function App() {
   const [copiedMac, setCopiedMac] = useState<string | null>(null);
   const [blockTarget, setBlockTarget] = useState<Device | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Device | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem("wifi-impostor-theme");
+    return saved === "light" ? "light" : "dark";
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("wifi-impostor-theme", theme);
+  }, [theme]);
 
   const loadStaticData = useCallback(async () => {
     try {
@@ -206,6 +218,22 @@ export default function App() {
                 : `Red verificada • ${onlineCount} activos`}
             </span>
           </div>
+
+          <button
+            className="theme-switch"
+            data-mode={theme}
+            onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+            title={theme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo claro"}
+            aria-label={theme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo claro"}
+          >
+            <span className="theme-switch-thumb" />
+            <span className="theme-switch-icon sun">
+              <Sun size={13} />
+            </span>
+            <span className="theme-switch-icon moon">
+              <Moon size={13} />
+            </span>
+          </button>
 
           <button className="btn btn-primary" onClick={handleScan} disabled={scanning}>
             <RefreshCw size={15} className={scanning ? "spin" : ""} />

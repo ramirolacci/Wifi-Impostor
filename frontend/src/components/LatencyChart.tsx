@@ -63,10 +63,10 @@ export const LatencyChart: React.FC<Props> = ({ history }) => {
                 y1={y}
                 x2={width - padX}
                 y2={y}
-                stroke="rgba(240, 246, 252, 0.07)"
+                stroke="var(--chart-grid)"
                 strokeDasharray="2 3"
               />
-              <text x={4} y={y + 4} fill="#6e7681" fontSize="10" fontFamily="monospace">
+              <text x={4} y={y + 4} fill="var(--chart-axis)" fontSize="10" fontFamily="monospace">
                 {label}
               </text>
             </g>
