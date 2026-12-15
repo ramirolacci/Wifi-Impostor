@@ -106,16 +106,11 @@ code,
   gap: 12px;
 }
 
-.brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--cobalt-border);
-  box-shadow: var(--card-shadow);
-  display: grid;
-  place-items: center;
-  color: var(--cobalt-500);
+.brand-logo-img {
+  width: 34px;
+  height: 34px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .brand h1 {

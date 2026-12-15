@@ -1,0 +1,15 @@
+{
+  "name": "WiFi Impostor",
+  "short_name": "WiFi Impostor",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e242d",
+  "theme_color": "#1e242d",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Moon,
   Pencil,
-  Radar,
   RefreshCw,
   Search,
   Server,
@@ -200,9 +199,7 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark">
-            <Radar size={20} />
-          </div>
+          <img src="/logo.svg" alt="WiFi Impostor" className="brand-logo-img" />
           <div>
             <h1>WiFi Impostor</h1>
             <p className="subtitle">Telemetría Wi-Fi, latencia y detección de dispositivos</p>
