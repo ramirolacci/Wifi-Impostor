@@ -12,21 +12,31 @@ if (-not (Test-Path $PythonExe)) {
 
 Write-Host "Iniciando WiFi Impostor en $Url ..." -ForegroundColor Cyan
 
-# Abrir ventana de escritorio dedicada (Edge/Chrome --app) o navegador por defecto
-$EdgePath = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
-if (-not (Test-Path $EdgePath)) {
-    $EdgePath = "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
+# Buscar Chrome primero, luego Edge como respaldo
+$ChromeCandidates = @(
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+    "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+    "$env:LocalAppData\Google\Chrome\Application\chrome.exe"
+)
+$EdgeCandidates = @(
+    "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+    "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
+)
+
+$BrowserExe = $ChromeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $BrowserExe) {
+    $BrowserExe = $EdgeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 
 Start-Job -ScriptBlock {
-    param($TargetUrl, $Edge)
+    param($TargetUrl, $Exe)
     Start-Sleep -Seconds 2
-    if (Test-Path $Edge) {
-        Start-Process $Edge "--app=$TargetUrl"
+    if ($Exe) {
+        Start-Process $Exe "--app=$TargetUrl"
     } else {
         Start-Process $TargetUrl
     }
-} -ArgumentList $Url, $EdgePath | Out-Null
+} -ArgumentList $Url, $BrowserExe | Out-Null
 
 Push-Location $BackendDir
 try {

@@ -8,6 +8,9 @@ backend/data/
 
 # Python virtual environments & caches
 backend/.venv/
+backend/build/
+backend/dist/
+*.spec
 .venv/
 venv/
 __pycache__/
