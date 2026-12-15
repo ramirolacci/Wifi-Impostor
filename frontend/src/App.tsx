@@ -7,6 +7,7 @@ import {
   Copy,
   Edit3,
   ExternalLink,
+  Radar,
   RefreshCw,
   Router,
   Search,
@@ -102,7 +103,7 @@ export default function App() {
       const result = await api.scanDevices();
       setDevices(result.devices);
       setLastScanInfo(
-        `${result.online_count} en línea • ${result.duration_ms} ms (${result.scanned_subnet || "red local"})`
+        `${result.online_count} activos • ${result.duration_ms} ms • ${result.scanned_subnet || "LAN"}`
       );
       const [ov, evs] = await Promise.all([api.getOverview(true), api.getEvents()]);
       setOverview(ov);
@@ -183,12 +184,12 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-icon">
-            <Wifi size={22} />
+          <div className="brand-mark">
+            <Radar size={20} />
           </div>
           <div>
             <h1>WiFi Impostor</h1>
-            <p className="subtitle">Monitor de red local, latencia y detección de intrusos</p>
+            <p className="subtitle">Telemetría Wi-Fi, latencia y detección de dispositivos</p>
           </div>
         </div>
 
@@ -196,22 +197,22 @@ export default function App() {
           <div className={`status-pill ${unknownOnlineCount > 0 ? "pill-alert" : "pill-safe"}`}>
             {unknownOnlineCount > 0 ? (
               <>
-                <AlertTriangle size={16} />
+                <AlertTriangle size={15} />
                 <span>
                   {unknownOnlineCount}{" "}
-                  {unknownOnlineCount === 1 ? "dispositivo desconocido" : "dispositivos desconocidos"}
+                  {unknownOnlineCount === 1 ? "desconocido activo" : "desconocidos activos"}
                 </span>
               </>
             ) : (
               <>
-                <ShieldCheck size={16} />
-                <span>Red segura • {onlineCount} en línea</span>
+                <ShieldCheck size={15} />
+                <span>Red verificada • {onlineCount} activos</span>
               </>
             )}
           </div>
 
           <button className="btn btn-primary" onClick={handleScan} disabled={scanning}>
-            <RefreshCw size={16} className={scanning ? "spin" : ""} />
+            <RefreshCw size={15} className={scanning ? "spin" : ""} />
             {scanning ? "Escaneando..." : "Escanear red"}
           </button>
         </div>
@@ -224,13 +225,73 @@ export default function App() {
         </div>
       )}
 
+      {/* KPI Strip */}
+      <section className="kpi-strip">
+        <div className="kpi-tile">
+          <span className="kpi-label">
+            Red Wi-Fi
+            {overview?.connected ? (
+              <Wifi size={14} className="text-ok" />
+            ) : (
+              <WifiOff size={14} className="text-danger" />
+            )}
+          </span>
+          <span className="kpi-value">{overview?.ssid || "Sin conexión"}</span>
+          <span className="kpi-sub">
+            {overview?.band || "—"} • Canal {overview?.channel ?? "—"} • Señal{" "}
+            {overview?.signal_percent ?? 0}%
+          </span>
+        </div>
+
+        <div className="kpi-tile">
+          <span className="kpi-label">
+            Latencia Router
+            <Activity size={14} className="text-ok" />
+          </span>
+          <span className="kpi-value">
+            {latency?.gateway?.avg_ms != null ? `${latency.gateway.avg_ms} ms` : "—"}
+          </span>
+          <span className="kpi-sub">
+            Jitter {latency?.gateway?.jitter_ms ?? "—"} ms • Pérdida{" "}
+            {latency?.gateway?.packet_loss_percent ?? "—"}%
+          </span>
+        </div>
+
+        <div className="kpi-tile">
+          <span className="kpi-label">
+            Latencia Internet
+            <Activity size={14} className="text-cobalt" />
+          </span>
+          <span className="kpi-value accent">
+            {latency?.internet?.avg_ms != null ? `${latency.internet.avg_ms} ms` : "—"}
+          </span>
+          <span className="kpi-sub">
+            Jitter {latency?.internet?.jitter_ms ?? "—"} ms • Pérdida{" "}
+            {latency?.internet?.packet_loss_percent ?? "—"}%
+          </span>
+        </div>
+
+        <div className="kpi-tile">
+          <span className="kpi-label">
+            Dispositivos
+            <Router size={14} className="text-silver" />
+          </span>
+          <span className={`kpi-value ${unknownOnlineCount > 0 ? "warn" : ""}`}>
+            {onlineCount} <span className="muted-sm">en línea</span>
+          </span>
+          <span className="kpi-sub">
+            {unknownOnlineCount} desconocidos • {devices.length} registrados
+          </span>
+        </div>
+      </section>
+
       <main className="dashboard-grid">
-        {/* Wi-Fi Overview Card */}
+        {/* Network Technical Specs */}
         <section className="card">
           <div className="card-header">
             <div className="card-title">
-              {overview?.connected ? <Wifi size={18} className="text-accent" /> : <WifiOff size={18} className="text-danger" />}
-              <h2>Tu Red Wi-Fi</h2>
+              <Wifi size={16} className="text-cobalt" />
+              <h2>Interfaz y Enlace</h2>
             </div>
             {overview?.gateway_ip && (
               <a
@@ -239,103 +300,74 @@ export default function App() {
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm"
               >
-                <ExternalLink size={14} />
+                <ExternalLink size={13} />
                 Panel Router
               </a>
             )}
           </div>
 
           {overview ? (
-            <div className="wifi-details">
-              <div className="ssid-banner">
-                <div>
-                  <span className="label">Red conectada (SSID)</span>
-                  <div className="ssid-name">{overview.ssid || "Sin conexión Wi-Fi"}</div>
-                  <div className="muted-sm">
-                    {overview.band || "—"} • Canal {overview.channel ?? "—"} • {overview.radio_type || "—"}
-                  </div>
+            <>
+              <div className="signal-meter">
+                <div className="signal-meter-top">
+                  <span className="muted-sm">Intensidad de señal ({overview.radio_type || "Wi-Fi"})</span>
+                  <strong className="mono text-silver">{overview.signal_percent ?? 0}%</strong>
                 </div>
-                <div className="signal-box">
-                  <span className="signal-value">{overview.signal_percent ?? 0}%</span>
-                  <div className="signal-bar">
-                    <div
-                      className="signal-fill"
-                      style={{ width: `${Math.min(100, overview.signal_percent ?? 0)}%` }}
-                    />
-                  </div>
+                <div className="signal-bar">
+                  <div
+                    className="signal-fill"
+                    style={{ width: `${Math.min(100, overview.signal_percent ?? 0)}%` }}
+                  />
                 </div>
               </div>
 
-              <div className="kv-grid">
-                <div className="kv-item">
-                  <span className="label">IP Local</span>
-                  <code>{overview.local_ip || "—"}</code>
+              <div className="spec-list">
+                <div className="spec-cell">
+                  <span className="spec-label">IP Local</span>
+                  <code className="spec-val">{overview.local_ip || "—"}</code>
                 </div>
-                <div className="kv-item">
-                  <span className="label">Puerta de Enlace (Router)</span>
-                  <code>{overview.gateway_ip || "—"}</code>
+                <div className="spec-cell">
+                  <span className="spec-label">Router (Gateway)</span>
+                  <code className="spec-val">{overview.gateway_ip || "—"}</code>
                 </div>
-                <div className="kv-item">
-                  <span className="label">IP Pública</span>
-                  <code>{overview.public_ip || "—"}</code>
+                <div className="spec-cell">
+                  <span className="spec-label">IP Pública</span>
+                  <code className="spec-val">{overview.public_ip || "No disponible"}</code>
                 </div>
-                <div className="kv-item">
-                  <span className="label">Velocidad RX / TX</span>
-                  <code>
+                <div className="spec-cell">
+                  <span className="spec-label">Enlace RX / TX</span>
+                  <code className="spec-val">
                     {overview.receive_rate_mbps ?? "—"} / {overview.transmit_rate_mbps ?? "—"} Mbps
                   </code>
                 </div>
-                <div className="kv-item">
-                  <span className="label">Seguridad</span>
-                  <span>
+                <div className="spec-cell">
+                  <span className="spec-label">Seguridad</span>
+                  <span className="spec-val">
                     {overview.authentication || "—"} ({overview.cipher || "—"})
                   </span>
                 </div>
-                <div className="kv-item">
-                  <span className="label">Servidores DNS</span>
-                  <code>{overview.dns_servers.length ? overview.dns_servers.join(", ") : "—"}</code>
+                <div className="spec-cell">
+                  <span className="spec-label">DNS</span>
+                  <code className="spec-val">
+                    {overview.dns_servers.length ? overview.dns_servers.join(", ") : "—"}
+                  </code>
                 </div>
               </div>
-            </div>
+            </>
           ) : (
-            <div className="empty-state">Cargando telemetría Wi-Fi...</div>
+            <div className="empty-state">Cargando telemetría...</div>
           )}
         </section>
 
-        {/* Latency Card */}
+        {/* Latency Chart */}
         <section className="card">
           <div className="card-header">
             <div className="card-title">
-              <Activity size={18} className="text-accent" />
-              <h2>Latencia y Salud de Conexión</h2>
+              <Activity size={16} className="text-cobalt" />
+              <h2>Latencia en Tiempo Real</h2>
             </div>
-            <span className="muted-sm">Actualiza cada 5s</span>
+            <span className="muted-xs mono">Muestreo cada 5s</span>
           </div>
-
-          <div className="latency-metrics">
-            <div className="metric-box">
-              <span className="label">Ping al Router</span>
-              <strong className="metric-val text-green">
-                {latency?.gateway?.avg_ms != null ? `${latency.gateway.avg_ms} ms` : "—"}
-              </strong>
-              <span className="muted-xs">
-                Jitter: {latency?.gateway?.jitter_ms ?? "—"} ms • Pérdida:{" "}
-                {latency?.gateway?.packet_loss_percent ?? "—"}%
-              </span>
-            </div>
-
-            <div className="metric-box">
-              <span className="label">Ping a Internet (1.1.1.1)</span>
-              <strong className="metric-val text-accent">
-                {latency?.internet?.avg_ms != null ? `${latency.internet.avg_ms} ms` : "—"}
-              </strong>
-              <span className="muted-xs">
-                Jitter: {latency?.internet?.jitter_ms ?? "—"} ms • Pérdida:{" "}
-                {latency?.internet?.packet_loss_percent ?? "—"}%
-              </span>
-            </div>
-          </div>
-
           <LatencyChart history={latencyHistory} />
         </section>
 
@@ -343,9 +375,9 @@ export default function App() {
         <section className="card card-full">
           <div className="card-header wrap">
             <div className="card-title">
-              <Router size={18} className="text-accent" />
-              <h2>Dispositivos en tu Red</h2>
-              {lastScanInfo && <span className="muted-sm">({lastScanInfo})</span>}
+              <Router size={16} className="text-cobalt" />
+              <h2>Dispositivos en la Red</h2>
+              {lastScanInfo && <span className="muted-xs mono">({lastScanInfo})</span>}
             </div>
 
             <div className="toolbar">
@@ -369,10 +401,10 @@ export default function App() {
               </div>
 
               <div className="search-box">
-                <Search size={15} />
+                <Search size={14} />
                 <input
                   type="text"
-                  placeholder="Buscar IP, MAC, fabricante o nombre..."
+                  placeholder="Buscar IP, MAC, fabricante o alias..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -405,7 +437,10 @@ export default function App() {
                     <tr key={d.mac} className={d.status === "unknown" && d.is_online ? "row-alert" : ""}>
                       <td>
                         <div className="status-cell">
-                          <span className={`online-dot ${d.is_online ? "on" : "off"}`} title={d.is_online ? "En línea" : "Desconectado"} />
+                          <span
+                            className={`online-dot ${d.is_online ? "on" : "off"}`}
+                            title={d.is_online ? "En línea" : "Desconectado"}
+                          />
                           {d.is_gateway ? (
                             <span className="badge badge-info">Router</span>
                           ) : d.is_self ? (
@@ -429,7 +464,11 @@ export default function App() {
                               placeholder="Nombre del equipo..."
                               autoFocus
                             />
-                            <button className="icon-btn text-green" onClick={() => handleSaveAlias(d.mac)} title="Guardar">
+                            <button
+                              className="icon-btn text-ok"
+                              onClick={() => handleSaveAlias(d.mac)}
+                              title="Guardar"
+                            >
                               <Check size={15} />
                             </button>
                           </div>
@@ -442,25 +481,29 @@ export default function App() {
                       </td>
 
                       <td>
-                        <code>{d.ip || "—"}</code>
+                        <code className="mono">{d.ip || "—"}</code>
                       </td>
 
                       <td>
                         <div className="mac-cell">
-                          <code>{d.mac}</code>
+                          <code className="mono">{d.mac}</code>
                           <button
                             className="icon-btn"
                             onClick={() => handleCopyMac(d.mac)}
                             title="Copiar MAC"
                           >
-                            {copiedMac === d.mac ? <Check size={13} className="text-green" /> : <Copy size={13} />}
+                            {copiedMac === d.mac ? (
+                              <Check size={13} className="text-ok" />
+                            ) : (
+                              <Copy size={13} />
+                            )}
                           </button>
                         </div>
                       </td>
 
                       <td>{d.vendor || "Desconocido"}</td>
 
-                      <td className="muted-sm">{formatRelativeTime(d.last_seen)}</td>
+                      <td className="muted-sm mono">{formatRelativeTime(d.last_seen)}</td>
 
                       <td>
                         <div className="row-actions">
@@ -472,7 +515,7 @@ export default function App() {
                             }}
                             title="Renombrar dispositivo"
                           >
-                            <Edit3 size={15} />
+                            <Edit3 size={14} />
                           </button>
 
                           {!d.is_gateway && !d.is_self && (
@@ -480,7 +523,7 @@ export default function App() {
                               className={`btn btn-xs ${d.status === "trusted" ? "btn-ghost" : "btn-safe"}`}
                               onClick={() => handleToggleTrust(d)}
                             >
-                              {d.status === "trusted" ? "Marcar desconocido" : "Confiar"}
+                              {d.status === "trusted" ? "Desconfiar" : "Confiar"}
                             </button>
                           )}
 
@@ -490,7 +533,7 @@ export default function App() {
                               onClick={() => setBlockTarget(d)}
                               title="Cómo bloquear en tu router"
                             >
-                              <Ban size={13} />
+                              <Ban size={12} />
                               Bloquear
                             </button>
                           )}
@@ -501,7 +544,7 @@ export default function App() {
                               onClick={() => handleDelete(d.mac)}
                               title="Eliminar del historial"
                             >
-                              <Trash2 size={15} />
+                              <Trash2 size={14} />
                             </button>
                           )}
                         </div>
@@ -518,7 +561,7 @@ export default function App() {
         <section className="card card-full">
           <div className="card-header">
             <div className="card-title">
-              <AlertTriangle size={18} className="text-warn" />
+              <AlertTriangle size={16} className="text-amber" />
               <h2>Historial de Alertas y Eventos</h2>
             </div>
           </div>
@@ -529,11 +572,15 @@ export default function App() {
             <ul className="events-list">
               {events.map((ev) => (
                 <li key={ev.id} className="event-item">
-                  <span className={`event-tag ${ev.event_type === "new_unknown_device" ? "tag-warn" : "tag-info"}`}>
-                    {ev.event_type === "new_unknown_device" ? "INTRUSO / NUEVO" : "ESTADO"}
+                  <span
+                    className={`event-tag ${
+                      ev.event_type === "new_unknown_device" ? "tag-warn" : "tag-info"
+                    }`}
+                  >
+                    {ev.event_type === "new_unknown_device" ? "NUEVO" : "ESTADO"}
                   </span>
                   <span className="event-msg">{ev.message}</span>
-                  <span className="muted-xs">{formatRelativeTime(ev.created_at)}</span>
+                  <span className="muted-xs mono">{formatRelativeTime(ev.created_at)}</span>
                 </li>
               ))}
             </ul>

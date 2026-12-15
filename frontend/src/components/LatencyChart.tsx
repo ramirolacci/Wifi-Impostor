@@ -11,9 +11,9 @@ interface Props {
 }
 
 export const LatencyChart: React.FC<Props> = ({ history }) => {
-  const width = 520;
-  const height = 150;
-  const padX = 32;
+  const width = 560;
+  const height = 165;
+  const padX = 34;
   const padY = 16;
 
   const values = history.flatMap((p) =>
@@ -47,30 +47,60 @@ export const LatencyChart: React.FC<Props> = ({ history }) => {
 
   return (
     <div className="latency-chart-wrap">
-      <svg viewBox={`0 0 ${width} ${height}`} className="latency-svg" role="img" aria-label="Gráfico de latencia">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="latency-svg"
+        role="img"
+        aria-label="Gráfico de latencia"
+      >
         {[0.25, 0.5, 0.75, 1].map((ratio) => {
           const y = height - padY - ratio * (height - padY * 2);
           const label = Math.round(maxVal * ratio);
           return (
             <g key={ratio}>
-              <line x1={padX} y1={y} x2={width - padX} y2={y} stroke="#1f2937" strokeDasharray="3 3" />
-              <text x={4} y={y + 4} fill="#64748b" fontSize="10">
+              <line
+                x1={padX}
+                y1={y}
+                x2={width - padX}
+                y2={y}
+                stroke="rgba(240, 246, 252, 0.07)"
+                strokeDasharray="2 3"
+              />
+              <text x={4} y={y + 4} fill="#6e7681" fontSize="10" fontFamily="monospace">
                 {label}
               </text>
             </g>
           );
         })}
 
-        {netPath && <path d={netPath} fill="none" stroke="#38bdf8" strokeWidth="2.2" strokeLinecap="round" />}
-        {gwPath && <path d={gwPath} fill="none" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" />}
+        {netPath && (
+          <path
+            d={netPath}
+            fill="none"
+            stroke="#3B82F6"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+        {gwPath && (
+          <path
+            d={gwPath}
+            fill="none"
+            stroke="#10B981"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
 
         {history.map((pt, idx) => (
           <g key={idx}>
             {pt.internetMs !== null && (
-              <circle cx={toX(idx)} cy={toY(pt.internetMs)} r="3" fill="#38bdf8" />
+              <circle cx={toX(idx)} cy={toY(pt.internetMs)} r="2.6" fill="#3B82F6" />
             )}
             {pt.gatewayMs !== null && (
-              <circle cx={toX(idx)} cy={toY(pt.gatewayMs)} r="3" fill="#34d399" />
+              <circle cx={toX(idx)} cy={toY(pt.gatewayMs)} r="2.4" fill="#10B981" />
             )}
           </g>
         ))}
